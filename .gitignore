@@ -1,0 +1,52 @@
+# Python environments, bytecode, test and lint caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.nox/
+
+# Build and editable-install artifacts
+build/
+dist/
+*.egg-info/
+
+# Downloaded and derived datasets: acquire/regenerate locally
+data/raw/
+data/interim/
+data/processed/
+
+# Generated per-record evaluation outputs and data-derived detail tables
+reports/**/pooled_oof_predictions.csv.gz
+reports/**/chemical_system_groups.csv.gz
+reports/model_interpretation/chemical_system_error_metrics.csv
+reports/model_interpretation/largest_absolute_errors.csv
+reports/model_interpretation/largest_error_chemical_systems_n_ge_10.csv
+reports/model_interpretation/interpretation_report.md
+reports/model_interpretation/predicted_vs_actual.png
+reports/model_interpretation/residual_distributions.png
+reports/chemical_generalization/chemical_generalization_results.md
+
+# Local credentials and environment configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+
+# Logs, temporary files, editor state, and OS metadata
+*.log
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+/PROGRESS.md
