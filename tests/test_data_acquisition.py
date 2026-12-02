@@ -1,5 +1,5 @@
-import pytest
 import pandas as pd
+import pytest
 
 from semiconductor_bandgap_prediction import data_acquisition as acquisition
 
