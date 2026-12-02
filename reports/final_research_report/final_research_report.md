@@ -77,7 +77,7 @@ The two-stage approach lowers MAE by about 0.014–0.015 eV across the full-feat
 5. **RF interpretation and error analysis:** validated OOF outputs and summarized residuals, target/chemistry strata, largest errors, grouped permutation importance, and plots.
 6. **Two-stage experiment:** evaluated zero/positive classification followed by positive-only RF regression using existing folds; found a MAE versus RMSE/R² tradeoff.
 
-The source of record for detailed per-fold and per-record results is the milestone folder linked below; this report does not alter those historical artifacts.
+This consolidated report is the public summary of the evaluated protocols and aggregate results. Detailed per-fold and per-record outputs are retained locally and are not included in the public repository.
 
 ## 6. Limitations
 
@@ -123,11 +123,8 @@ The four evaluation commands are included for full pipeline reproducibility and 
 ## 9. Repository reports and artifacts
 
 - [Acquisition and feature code](../../src/semiconductor_bandgap_prediction/)
-- [Official-fold baseline report](../baseline_models/baseline_results.md)
-- The detailed chemical-system report is withheld from the public file set because it names a specific dataset chemical system; grouped evaluation results are summarized in this report.
-- Aggregated RF error and feature findings are summarized above. The detailed interpretation report and record-level diagnostic plots are excluded from the public file set pending confirmation of redistribution terms for dataset-derived examples.
-- [Two-stage report](../two_stage_model/two_stage_results.md)
-- Each milestone folder includes machine-readable predictions, fold metrics, and metadata.
+- Official-fold baseline comparisons, grouped evaluation, error analysis, and two-stage results are summarized in this report.
+- Detailed chemical-system, interpretation, and record-level diagnostic artifacts are not included in the public file set.
 
 ## References
 
