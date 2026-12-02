@@ -17,12 +17,7 @@ Chemical-system grouping holds out combinations of elements. It does not necessa
 
 Read the [consolidated research report](reports/final_research_report/final_research_report.md) for the six milestones, methods, full comparisons, limitations, reproducibility instructions, and verified bibliography. A concise [CV project summary](reports/final_research_report/cv_summary.md) is also available.
 
-Detailed historical outputs are preserved in:
-
-- [Baseline evaluation](reports/baseline_models/baseline_results.md)
-- [Two-stage experiment](reports/two_stage_model/two_stage_results.md)
-
-Compact aggregate metrics, checksums, and run metadata are included beside the reports. Raw/processed datasets, exact fold assignments, per-record OOF predictions, named chemical-system examples, detailed error examples, and record-level diagnostic plots remain local and are excluded from version control; pipeline commands can regenerate them. Detailed system-level and interpretation reports are withheld pending confirmation of the applicable dataset redistribution terms.
+The consolidated report contains the principal baseline comparisons, grouped-evaluation results, error analysis, and two-stage experiment metrics. Raw/processed datasets, exact fold assignments, per-record OOF predictions, named chemical-system examples, detailed error examples, and record-level diagnostic plots remain local and are excluded from version control; pipeline commands can regenerate them. Detailed system-level and interpretation reports are withheld pending confirmation of the applicable dataset redistribution terms.
 
 ## Licensing and data access
 
