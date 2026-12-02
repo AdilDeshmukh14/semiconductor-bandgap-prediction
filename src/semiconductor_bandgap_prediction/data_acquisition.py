@@ -11,7 +11,7 @@ import random
 import re
 import shutil
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -235,7 +235,7 @@ def acquire(data_dir: Path, *, download: bool) -> dict[str, Any]:
         )
     report.update({
         "matbench_release": MATBENCH_REF,
-        "retrieved_utc": datetime.now(timezone.utc).isoformat(),
+        "retrieved_utc": datetime.now(UTC).isoformat(),
         "sources": {key: url for key, (url, _) in FILES.items()},
         "sha256": {key: sha256(path) for key, path in paths.items()},
         "row_identity_map_sha256": sha256(row_map_path),
