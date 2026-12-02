@@ -1,12 +1,12 @@
 # Composition-Based Prediction of Matbench PBE Band Gaps
 
-## Executive summary
+## Summary
 
-This project evaluates how well fixed composition-derived descriptors predict the band-gap labels in Matbench `mp_gap`. The target is the dataset's **PBE-calculated band gap (`gap pbe`, eV)**. It is not an experimental optical gap, and the reported scores do not establish experimental accuracy.
+I used the Matbench `mp_gap` dataset to test how far composition-based features can go when predicting PBE band-gap values. The dataset contains 106,113 records, including 46,151 records with a zero target. I converted each structure to its composition and generated 146 features. I then compared four fixed regression models using the official Matbench folds and a separate split that keeps each element combination together.
 
-The validated dataset contains 106,113 structure-target records, including 46,151 zero-gap records (43.49%). Each structure was converted to composition and represented by 146 descriptors. Four fixed regression baselines were assessed using the five official Matbench folds; chemical-system GroupKFold evaluation, Random Forest error and feature analysis, and a two-stage zero/positive experiment followed.
+Random Forest gave the best overall results among the four baseline models. Its pooled out-of-fold MAE was 0.3417 eV on the official folds and 0.4376 eV on the grouped split. The grouped split was more difficult, as expected, because the exact element combinations in each test fold were absent from its training fold.
 
-Direct Random Forest (RF) had the strongest overall continuous performance among the fixed baselines. Its pooled out-of-fold (OOF) MAE/RMSE/R² were 0.3417 eV / 0.6026 eV / 0.8580 on official folds and 0.4376 eV / 0.7193 eV / 0.7976 under chemical-system grouping. Grouped evaluation is more difficult and is the more relevant estimate here when the intended deployment includes element combinations absent from training. The two-stage RF is a reasonable alternative if lower average absolute error or explicit zero classification is prioritized, but it has higher RMSE and lower R² than direct RF in both protocols. No models were tuned and no new model or dataset was introduced during this consolidation.
+I also tested a two-stage approach that first classifies records as zero-gap or positive-gap, then predicts the positive values. It reduced MAE slightly, but increased RMSE and reduced R². For that reason, I kept direct Random Forest as the main regression result. All reported scores are against PBE-calculated labels; they are not measurements of experimental accuracy.
 
 ## 1. Research question and scope
 
@@ -93,7 +93,11 @@ This consolidated report is the public summary of the evaluated protocols and ag
 
 ## 7. Conclusion
 
-Within this fixed composition-only study, Random Forest provided the strongest baseline performance for predicting Matbench PBE gap labels. Testing on held-out element combinations reduced performance relative to standard Matbench folds, which demonstrates why evaluation protocol matters. RF errors were higher for positive and high-gap strata; feature-importance rankings identify predictive descriptor reliance but not physical causes. The two-stage model offers lower MAE and stronger explicit classification behavior at the cost of higher RMSE and lower R². These findings support direct RF as the primary model for balanced regression and the two-stage setup as a metric- or decision-specific alternative. They do not support claims of experimental accuracy, publication, peer review, or validated materials discovery.
+For the features and fixed settings tested here, Random Forest was the strongest of the four baseline regressors. Its error increased on the grouped split, showing that predicting compositions not represented as a complete element combination in training is harder than the standard Matbench evaluation.
+
+The error analysis also showed that the model struggled more with positive and high-gap records. The feature-importance results show which inputs the fitted model relied on, but they do not explain the underlying physics. The two-stage model gave a slightly lower MAE, at the cost of higher RMSE and lower R². I therefore kept direct Random Forest as the main result.
+
+This is a composition-only baseline study using calculated PBE labels. It does not establish experimental accuracy or demonstrate materials discovery.
 
 ## 8. Reproduction
 
