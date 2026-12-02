@@ -1,48 +1,77 @@
-# Composition-Based Prediction of Matbench PBE Band Gaps
+# Predicting Band Gaps from Chemical Composition
 
-This repository evaluates composition-only machine-learning models for the Matbench `mp_gap` task. The target is the dataset's **PBE-calculated band gap (`gap pbe`, eV)**, not an experimental optical measurement. The models use composition-derived descriptors and omit crystal geometry.
+This project explores a simple question: how well can machine-learning models estimate a material's band gap when they only know which elements are present and their proportions?
 
-## Results at a glance
+I used the Matbench `mp_gap` dataset and composition-based features from matminer. The target is the PBE-calculated band gap in the dataset (`gap pbe`, in eV), not an experimental measurement.
 
-The validated dataset contains 106,113 structure-target records. All 46,151 zero-gap records were retained. Four fixed regression baselines were evaluated on the five official Matbench folds and on a separate five-fold chemical-system GroupKFold split.
+## What I tried
 
-| Evaluation | Primary model | Pooled MAE (eV) | RMSE (eV) | R² |
-|---|---|---:|---:|---:|
-| Official Matbench folds | Direct Random Forest | 0.3417 | 0.6026 | 0.8580 |
-| Held-out element combinations | Direct Random Forest | 0.4376 | 0.7193 | 0.7976 |
+- Loaded and checked the 106,113 records in Matbench `mp_gap`.
+- Converted each crystal structure to its chemical composition.
+- Generated 146 composition features using Magpie, Stoichiometry and ValenceOrbital.
+- Compared a mean baseline, Ridge Regression, Random Forest and HistGradientBoosting.
+- Evaluated the models using the official Matbench folds.
+- Ran a second evaluation where records with the same set of elements were kept in the same fold.
+- Looked at Random Forest errors and feature importance.
+- Tried a two-stage model: first classify zero-gap vs positive-gap records, then predict the positive gap.
 
-Chemical-system grouping holds out combinations of elements. It does not necessarily hold out each element individually. The two-stage classifier/positive-only regressor achieved lower MAE, but higher RMSE and lower R² than direct RF under both protocols; direct RF is the primary balanced-regression result. These metrics describe prediction of PBE labels and are not experimental validation.
+I kept the zero-gap records in the dataset. I also compared the full feature set with a 140-feature version that leaves out the six Magpie `GSbandgap` descriptors.
 
-## Final research report
+## Results
 
-Read the [consolidated research report](reports/final_research_report/final_research_report.md) for the six milestones, methods, full comparisons, limitations, reproducibility instructions, and verified bibliography. A concise [CV project summary](reports/final_research_report/cv_summary.md) is also available.
+Random Forest performed best among the fixed regression models I tested.
 
-The consolidated report contains the principal baseline comparisons, grouped-evaluation results, error analysis, and two-stage experiment metrics. Raw/processed datasets, exact fold assignments, per-record OOF predictions, named chemical-system examples, detailed error examples, and record-level diagnostic plots remain local and are excluded from version control; pipeline commands can regenerate them. Detailed system-level and interpretation reports are withheld pending confirmation of the applicable dataset redistribution terms.
+| Evaluation | MAE (eV) | RMSE (eV) | R² |
+|---|---:|---:|---:|
+| Official Matbench folds | 0.3417 | 0.6026 | 0.8580 |
+| Held-out element combinations | 0.4376 | 0.7193 | 0.7976 |
 
-## Licensing and data access
+The second split is harder: a test record's exact combination of elements is not present in the training fold. It does not mean every element in the test set is completely new to the model.
 
-The project's original code is licensed under the [MIT License](LICENSE). This license applies only to original code authored for this project. Matbench and Materials Project datasets, third-party code, and other third-party materials remain subject to their own licenses and terms; they are not relicensed under MIT. Raw and processed datasets are not included in this repository. Materials Project states that its data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); review the [Materials Project terms of use](https://materialsproject.org/about/terms) before repackaging or publicly redistributing its data. Please cite Matbench and Materials Project as described in the final report. No redistribution rights to third-party materials are granted by this project's MIT license.
+The two-stage model reduced MAE a little, but its RMSE was higher and its R² was lower than direct Random Forest. So I kept direct Random Forest as the main result rather than calling the two-stage model an overall improvement.
 
-## Reproduce the pipeline
+## What I learned / limitations
 
-Use 64-bit Python 3.12 on Windows. From the repository root in PowerShell:
+- Composition features can be useful, but they do not describe crystal geometry or distinguish different structures with the same composition.
+- Performance drops when the model is tested on element combinations it did not see during training.
+- The target is calculated using PBE. These results should not be read as experimental band-gap accuracy.
+- The `GSbandgap` features contain elemental ground-state band-gap information. They are not the compound-level target, but I tested the model without them to see how sensitive the results were.
+- I used fixed model settings rather than doing a hyperparameter search. The results are a baseline study, not a claim that these are the best possible models.
 
-```powershell
+## Running the project
+
+Use 64-bit Python 3.11 or 3.12. From the repository root:
+
+```bash
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m semiconductor_bandgap_prediction.data_acquisition --download
-.\.venv\Scripts\python.exe -m semiconductor_bandgap_prediction.feature_engineering
-.\.venv\Scripts\python.exe -m semiconductor_bandgap_prediction.baseline_models
-.\.venv\Scripts\python.exe -m semiconductor_bandgap_prediction.chemical_generalization
-.\.venv\Scripts\python.exe -m semiconductor_bandgap_prediction.model_interpretation
-.\.venv\Scripts\python.exe -m semiconductor_bandgap_prediction.two_stage_model
+# Activate the environment, then:
+python -m pip install -e ".[dev]"
+python -m pytest -q
 ```
 
-Dataset download requires network access. The four evaluation commands regenerate their existing report folders; copy those folders or use a distinct `--report-dir` before rerunning if you need to preserve the current historical outputs. The source files and exact configuration are in `src/semiconductor_bandgap_prediction/`; dependency ranges and Python compatibility are declared in `pyproject.toml`. Metadata records resolved package versions and checksums, but the environment is not fully pinned in a lockfile.
+Download the source data and run the pipeline in this order:
 
-## Data and methods
+```bash
+python -m semiconductor_bandgap_prediction.data_acquisition --download
+python -m semiconductor_bandgap_prediction.feature_engineering
+python -m semiconductor_bandgap_prediction.baseline_models
+python -m semiconductor_bandgap_prediction.chemical_generalization
+python -m semiconductor_bandgap_prediction.model_interpretation
+python -m semiconductor_bandgap_prediction.two_stage_model
+```
 
-Features are 132 Magpie `ElementProperty` statistics, six `Stoichiometry` p-norms, and eight `ValenceOrbital` values. A 140-column sensitivity set excludes the six Magpie `GSbandgap` statistics. Fixed baselines are training mean, scaled Ridge, Random Forest, and HistGradientBoosting. No hyperparameter tuning was performed. Zero-gap records were retained throughout.
+The data download needs an internet connection. The pipeline writes generated data and reports locally; these files are not all tracked in Git. Check the scripts' command-line options before rerunning if you want to keep existing report outputs.
 
-For details on dataset provenance and model configuration, see the final report and milestone artifacts. This project does not claim publication, peer review, experimental accuracy, or experimental validation.
+## More detail
+
+The [research report](reports/final_research_report/final_research_report.md) has the model comparisons, evaluation setup, error analysis and references. A shorter [project summary for a CV](reports/final_research_report/cv_summary.md) is also available.
+
+## Data and references
+
+The project uses the Matbench `mp_gap` benchmark. Please refer to the Matbench paper and dataset documentation when using or comparing these results:
+
+- Dunn et al., [Benchmarking materials property prediction methods: the Matbench test set and Automatminer reference algorithm](https://doi.org/10.1038/s41524-020-00406-3), 2020.
+- Ward et al., [A general-purpose machine learning framework for predicting properties of inorganic materials](https://doi.org/10.1038/npjcompumats.2016.28), 2016.
+- Ward et al., [Matminer: An open source toolkit for materials data mining](https://doi.org/10.1016/j.commatsci.2018.05.018), 2018.
+
+The original code in this repository is licensed under MIT. Dataset and third-party materials remain under their respective terms; the code license does not relicense them.
